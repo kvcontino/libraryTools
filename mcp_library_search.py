@@ -7,7 +7,10 @@
 #     # and the server died before registering, so Claude Code reported
 #     # CONNECTION_CLOSED with no tool ever advertised. Bump deliberately.
 #     "mcp<2",
-#     "sentence-transformers>=3",
+#     # Keep the CLI and MCP server aligned. The cached Nomic model calls
+#     # get_extended_attention_mask, absent in transformers 5.23.0.
+#     "sentence-transformers==5.6.0",
+#     "transformers==5.14.1",
 #     "einops",
 #     "numpy",
 #     "torch",

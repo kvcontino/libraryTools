@@ -2,7 +2,10 @@
 # /// script
 # requires-python = ">=3.10"
 # dependencies = [
-#     "sentence-transformers>=3",
+#     # Keep the CLI and MCP server aligned. The cached Nomic model calls
+#     # get_extended_attention_mask, absent in transformers 5.23.0.
+#     "sentence-transformers==5.6.0",
+#     "transformers==5.14.1",
 #     "einops",
 #     "numpy",
 #     "torch",
@@ -54,6 +57,7 @@ TWO THINGS THE VECTORS REQUIRE, both easy to get silently wrong:
     library_search.py --near 41822 --per-book 1
 """
 import argparse
+import os
 import sqlite3
 import struct
 import sys
@@ -94,6 +98,9 @@ def _db_fingerprint(db: str):
 def _load_model():
     global _model
     if _model is None:
+        # Avoid hub checks even from nested model imports. For initial setup
+        # or a deliberate cache refresh, run with HF_HUB_OFFLINE=0.
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
         from sentence_transformers import SentenceTransformer
         _model = SentenceTransformer(MODEL, trust_remote_code=True, device="cpu")
     return _model
